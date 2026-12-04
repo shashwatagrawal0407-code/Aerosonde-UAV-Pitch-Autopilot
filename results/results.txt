@@ -1,0 +1,108 @@
+
+######## s1_open_loop_analysis ########
+
+=== Trim at Va = 25 m/s, level flight ===
+alpha = theta = 2.871 deg
+elevator      = -7.164 deg
+throttle      = 0.677
+
+=== Linear model, x = [u w q theta], u = [delta_e delta_t] ===
+A =
+   -0.2067    0.4996   -1.2222   -9.7977
+   -0.5609   -4.4638   24.3709   -0.4913
+    0.2002   -3.9929   -5.2947         0
+         0         0    1.0000         0
+
+B =
+   -0.1382    8.1375
+   -2.5862         0
+  -36.1124         0
+         0         0
+
+
+=== Open-loop modes ===
+mode           eigenvalue                   wn     zeta    period
+short period   -4.8777 +/-  9.8690i   11.009    0.443     0.64 s
+phugoid        -0.1049 +/-  0.4893i    0.500    0.210    12.84 s
+All open-loop poles are in the left half plane: the airframe is stable.
+
+######## s2_controller_design ########
+
+=== Gains ===
+Kp = 3.00, Ki = 5.00, Kq = 0.20
+
+=== Closed-loop poles ===
+   -7.1490 +12.9145i   (wn = 14.761, zeta = 0.484)
+   -7.1490 -12.9145i   (wn = 14.761, zeta = 0.484)
+   -0.2690  +0.0000i   (wn =  0.269, zeta = 1.000)
+   -1.3104  +1.3661i   (wn =  1.893, zeta = 0.692)
+   -1.3104  -1.3661i   (wn =  1.893, zeta = 0.692)
+All 5 closed-loop poles have negative real parts: closed loop is stable.
+
+=== Loop broken at the elevator ===
+Gain margin    : infinite (phase never reaches -180 deg)
+Phase margin   : 86.2 deg at 13.40 rad/s
+Delay margin   : 112 ms
+Minimum distance from -1: 0.967
+
+######## s3_closed_loop_performance ########
+
+=== 10 deg pitch step, linear model ===
+Rise time (10-90%) : 1.04 s
+Settling time (2%) : 4.54 s
+Overshoot          : 2.04 %
+Peak time          : 2.08 s
+Steady-state error : 2.74e-03 deg
+Peak elevator move : 7.18 deg (from trim)
+
+######## s4_nonlinear_simulation ########
+
+=== Nonlinear model, +5 deg step at t = 2 s ===
+Rise time 1.04 s, settling time 5.16 s, overshoot 2.08 %
+Largest gap to the linear model during the step: 0.022 deg
+
+=== 3 m/s updraft at t = 30 s ===
+Peak pitch deviation : 1.78 deg
+Peak alpha           : 4.73 deg (stall at 26.9 deg)
+Back within 0.1 deg  : 4.15 s after the gust starts
+
+Elevator range used  : -12.74 to -2.01 deg (limit +/- 25 deg)
+Airspeed range       : 21.99 to 25.17 m/s
+
+=== 25 deg pull-up for 8 s (elevator saturates) ===
+with anti-windup    : 4.79 s on the stop, pitch at end of hold 7.14 deg, largest error after release 8.86 deg, within 0.2 deg after 6.83 s
+without anti-windup : 6.95 s on the stop, pitch at end of hold 7.14 deg, largest error after release 18.46 deg, within 0.2 deg after 9.46 s
+Lowest airspeed 14.56 m/s, highest alpha 9.94 deg
+
+######## s5_robustness ########
+
+=== Margins with unmodelled actuator effects ===
+case                              GM (dB)   PM (deg)   delay (ms)
+nominal                               Inf       86.2          112
+servo tau = 50 ms                     Inf       63.1           93
+servo 50 ms + 20 ms delay            10.8       49.4           73
+
+=== +/-30% error in Cm_alpha, Cm_q, Cm_delta_e (8 corners) ===
+Least stable closed-loop pole: -0.2622 (all stable: 1)
+Lowest phase margin          : 66.4 deg
+
+=== Fixed gains across airspeed ===
+    Va      alpha    de_trim         PM     ts (s)     OS (%)
+    18       7.86     -20.99       79.2       6.84       0.74
+    20       5.90     -15.55       81.7       7.50       1.25
+    25       2.87      -7.16       86.2       4.54       2.04
+    30       1.22      -2.60       89.0       1.52       1.90
+    35       0.23       0.15       90.9       1.51       1.53
+
+######## tune_gains ########
+
+   Kp    Ki    Kq   ts (s)   OS (%)   tr (s)      PM*   GM* dB
+  3.0   6.0  0.15     3.88     3.41     0.87     47.3      9.2
+  3.0   6.0  0.20     3.99     4.04     0.87     49.3     10.8
+  2.5   5.0  0.10     4.46     4.36     0.88     78.1      9.4
+  3.0   5.0  0.15     4.47     1.51     1.05     47.8      9.4
+  3.0   5.0  0.20     4.55     2.04     1.04     49.4     10.8
+  3.0   5.0  0.30     4.68     3.15     1.03     47.7     11.0
+* with 50 ms servo lag and 20 ms delay
+
+Chosen: Kp = 3.0, Ki = 5.0, Kq = 0.20

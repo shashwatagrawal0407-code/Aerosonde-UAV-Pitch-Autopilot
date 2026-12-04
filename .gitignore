@@ -1,0 +1,13 @@
+# MATLAB / Simulink build artefacts
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.mex*
+*.mat
+
+# Office lock files and OS clutter
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
